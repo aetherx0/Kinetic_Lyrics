@@ -1,36 +1,120 @@
-# Kinetic Lyrics for Windows
+# 🎵 Kinetic Lyrics for Windows
 
-Run Il-Kikkinu's animated lyrics behind the desktop icons on your primary Windows monitor. The Windows host reads the active Windows media session for the song, artwork and playback time. It feeds the original web wallpaper a local spectrum from your speakers for the beat effects. Steam, Wallpaper Engine and KDE are unnecessary.
+Animated, synced song lyrics on your Windows desktop, behind your icons.
+No Steam. No Wallpaper Engine. Just download, double-click, and play a song.
 
-## Start on Windows
+This is a standalone Windows port of the **Kinetic Lyrics** wallpaper. It uses the original wallpaper renderer and adds a small Windows app that shows it as a live wallpaper and feeds it your current Spotify song.
 
-Use 64-bit Intel or AMD Windows 10 (1809 or newer) or Windows 11 with the Microsoft Edge WebView2 Runtime installed. Run as your usual desktop user. Setup uses Windows PowerShell 5.1 and the built-in .NET Framework compiler.
+---
 
-1. Download the [repository ZIP](https://github.com/aetherx0/test/archive/refs/heads/main.zip) and choose **Extract All**.
-2. Open the extracted folder and double-click **Start.cmd**. The first launch downloads Microsoft's WebView2 SDK libraries from NuGet and the original wallpaper HTML from GitHub, then builds the Windows host. Keep the extracted folder in a location where you can write files.
-3. Start a song in the Spotify desktop app. When Windows reports the song and a lyrics provider has timestamps for it, the words follow playback. Try pausing or seeking. You can also use another player that publishes track information through Windows media controls.
-4. Right-click **Kinetic Lyrics** in the notification area (the up arrow by the clock) to toggle **Low-power mode** or **Quit Kinetic Lyrics**. Low-power mode is on by default.
+## ✨ What it does
 
-### Using PowerShell
+- Shows **animated, synced lyrics** for the song playing in Spotify
+- Runs **behind your desktop icons** like a live wallpaper
+- Works **without Steam or Wallpaper Engine**
+- Starts in **low-power mode** by default to go easy on your CPU and battery
+- Lives in the **system tray**, so you can quit it any time
 
-If you have Git, run these commands from the folder where you want to keep the project.
+---
 
-```powershell
-git clone https://github.com/aetherx0/test.git kinetic-lyrics-windows
-cd kinetic-lyrics-windows
-.\Start.cmd
+## 📋 What you need
+
+| Requirement | Notes |
+|---|---|
+| Windows 10 or 11 | Windows 11 is recommended |
+| Spotify desktop app | Needed to detect the current song and playback position |
+| Internet connection | Only for the first launch, which downloads the renderer and libraries |
+| Microsoft WebView2 | Built into Windows 11. The first launch installs the libraries it needs |
+
+---
+
+## 🚀 Quick start
+
+### 1. Download
+
+1. Click the green **Code** button at the top of this page.
+2. Click **Download ZIP**.
+
+### 2. Unblock and extract
+
+1. Right-click the ZIP file and choose **Properties**.
+2. Tick **Unblock** at the bottom and click **OK**.
+3. Right-click the ZIP file again and choose **Extract All**.
+4. Open the extracted folder (it may be called `test-main`). Keep going until you see `Start.cmd`.
+
+> 💡 **Why unblock?** Windows marks files downloaded from the internet as untrusted. Unblocking the ZIP before extracting stops the "Unknown Publisher" warning.
+
+### 3. Run
+
+Double-click **`Start.cmd`**.
+
+- If Windows shows a security warning, click **Run**. (The script isn't digitally signed, which is normal for GitHub projects.)
+- The **first launch takes a few minutes**. It downloads the renderer and libraries, then builds the app. Keep the black window open until it finishes.
+
+### 4. Play a song
+
+Open **Spotify**, play a song, and show your desktop. The lyrics should start animating.
+
+---
+
+## 🎛️ Using it
+
+| I want to... | Do this |
+|---|---|
+| **Quit** | Right-click the **Kinetic Lyrics** icon in the system tray (near the clock) and choose Quit |
+| **Preview in a window** | Open PowerShell in the folder and run `.\Start.cmd -Preview` |
+| **Launch with PowerShell** | `git clone https://github.com/aetherx0/test.git kinetic-lyrics-windows`, then `cd kinetic-lyrics-windows`, then `.\Start.cmd` |
+
+> 💡 **Tip:** To open PowerShell in a folder, click the File Explorer address bar, type `powershell`, and press Enter.
+
+---
+
+## 🛠️ Troubleshooting
+
+| Problem | Try this |
+|---|---|
+| **Security warning: "Publisher could not be verified"** | Click **Run**. To avoid it next time, unblock the ZIP before extracting (see step 2) |
+| **Desktop stays blank** | Run `.\Start.cmd -Preview` to see it in a normal window. If the preview works, the issue is with attaching behind the desktop icons |
+| **No lyrics appear** | Make sure Spotify is playing and not paused. Lyrics only show when the song has synced lyrics available |
+| **Lyrics are out of sync** | Pause and resume the song, or skip to the next track |
+| **Black window shows an error** | Read the red text. It usually says what failed, such as no internet or a failed download. Fix it, then run `Start.cmd` again |
+| **First launch seems stuck** | It's probably still downloading. Give it a few minutes on a slow connection |
+| **PowerShell says `git` is not recognized** | Install [Git for Windows](https://git-scm.com/download/win), or just use the **Download ZIP** method above |
+
+Still stuck? [Open an issue](../../issues) and include the text from the black window.
+
+---
+
+## 🔍 How it works
+
+1. **`Start.cmd`** is a small launcher that runs `Start.ps1` in PowerShell.
+2. **`Start.ps1`** downloads the renderer and the Microsoft WebView2 libraries on first launch, then builds the app.
+3. The app loads the **original Kinetic Lyrics renderer** in a WebView2 window and places it behind your desktop icons.
+4. It reads the current song and playback position from Windows and passes them to the renderer so the lyrics stay in sync.
+
+### Folder layout
+
+```
+Start.cmd     ← double-click this to launch
+Start.ps1     ← setup and build script
+src/          ← app source code
+build/        ← build output
 ```
 
-On later launches, run `Start.cmd` from that same folder. To try it in a normal window, use `.\Start.cmd -Preview`. For a compile-only check use `.\Start.cmd -BuildOnly`.
+---
 
-## Troubleshooting
+## 🔒 Is it safe?
 
-- **Only the clock appears.** Start playback and check that Windows media controls show the song title. Hover over the tray icon to see if Windows denied media access. Run the app in the same signed-in desktop session as the music player.
-- **A title appears without lyrics.** Some players omit playback timing and some tracks have no synced lyrics. Try a different song in Spotify. New lyric lookups require internet access. The renderer contacts its upstream lyrics and music metadata providers using track information. The host processes speaker samples in memory on your PC.
-- **The desktop stays blank or attachment fails.** Try `.\Start.cmd -Preview` to check the renderer separately. The desktop uses Explorer's wallpaper layer, which can differ between Windows builds. After restarting Explorer, quit and relaunch the wallpaper.
-- **WebView2 startup error.** Install Microsoft's [Evergreen WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for x64 and reopen the app.
-- **First launch download fails.** Check that GitHub and NuGet are reachable and rerun the launcher. After setup, downloaded dependencies are cached in `build`. WebView2 keeps browser data and the low-power preference in `%LOCALAPPDATA%\KineticLyricsWindows`.
+The source code is in this repo, so you can read it before running anything. To check the scripts first, right-click `Start.cmd` or `Start.ps1`, choose **Open with → Notepad**, and look at what they download and where from.
 
-## Credits
+The scripts run with `-ExecutionPolicy Bypass`. This applies to that one run only and does not change your system settings.
 
-**Il-Kikkinu** created the [original Kinetic Lyrics wallpaper](https://steamcommunity.com/sharedfiles/filedetails/?id=3837239839), its animation, layout and lyrics logic. The launcher retrieves the renderer from the [Tuarisss KDE port at a pinned revision](https://github.com/Tuarisss/kinetic-lyrics-kde/tree/f8b2f1677bffa01ba2f0d13aec0e018b7049de93/workshop). This repository adds the Windows host, media and audio integration, and launcher.
+---
+
+## 🙏 Credits
+
+- **Kinetic Lyrics** wallpaper by **Il-Kikkinu**, on the [Steam Workshop](https://steamcommunity.com/app/431960/workshop/)
+- **KDE Plasma port** by [Tuarisss](https://github.com/Tuarisss/kinetic-lyrics-kde), the source of the original wallpaper files
+- **Windows port** by [aetherx0](https://github.com/aetherx0)
+
+This is an unofficial fan port and is not affiliated with Spotify, Valve, or the original creator. All rights to the original wallpaper belong to its author. Check the original projects for their license terms before redistributing.
